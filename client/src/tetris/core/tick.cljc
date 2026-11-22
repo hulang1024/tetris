@@ -213,6 +213,7 @@
         {:keys [hard-drop-allowed? hold-allowed? rotate-180-allowed?]} (:options state)
         just-pressed-buttons (set just-pressed-buttons)
         state (-> (update state :frame inc)
+                  (assoc :events [])
                   (assoc ::commands []))]
     (case (::phase state)
       :controlling

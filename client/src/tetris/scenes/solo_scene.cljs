@@ -33,8 +33,7 @@
                         :game-state (assoc game-state :events []))
 
                  :playing
-                 (let [game-state (-> (assoc game-state :events [])
-                                      (tick/step input-state))
+                 (let [game-state (tick/step game-state input-state)
                        status (if (game/find-event :game-over (:events game-state))
                                 :game-over
                                 status)]

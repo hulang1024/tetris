@@ -53,8 +53,7 @@
                      [game-state status]
                      (reduce
                        (fn [[game-state status] input-state]
-                         (let [game-state (-> (assoc game-state :events [])
-                                              (tick/step input-state))]
+                         (let [game-state (tick/step game-state input-state)]
                            (tap> (str "record : frame#" (:frame game-state) ","
                                       (select-keys input-state [:pressed-buttons])))
                            [game-state

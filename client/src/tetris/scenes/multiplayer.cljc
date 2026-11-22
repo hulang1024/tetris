@@ -24,8 +24,9 @@
   (reduce-kv
     (fn [players uid {:keys [input-state game-state game-status] :as player}]
       (if (or (some? input-state) (= game-status :game-over))
-        (let [game-state (cond-> (assoc game-state :events [])
-                           (= game-status :playing) (tick/step input-state))
+        (let [game-state (if (= game-status :playing)
+                           (tick/step game-state input-state)
+                           game-state)
               game-status (if (game/find-event :game-over (:events game-state))
                             :game-over
                             game-status)]
