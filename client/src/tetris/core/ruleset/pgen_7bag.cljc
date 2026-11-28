@@ -24,9 +24,8 @@
      :bag bag
      :index -1}))
 
-(defmethod next-piece :7-bag [state]
-  (let [{:keys [random bag index]} state
-        [bag random] (if (= index 6) (random-7bag random) [bag random])
+(defmethod next-piece :7-bag [{:keys [random bag index] :as state}]
+  (let [[bag random] (if (= index 6) (random-7bag random) [bag random])
         curr-index (mod (inc index) 7)]
     [(nth bag curr-index)
      (assoc state

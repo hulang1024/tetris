@@ -27,7 +27,8 @@
     (resolve resp)
     (when (>= (:status resp) 401)
       (swap! state assoc :state :offline :user nil)
-      (js/setTimeout try-auto-login 3000)
+      (when (< (:status resp) 500)
+        (js/setTimeout try-auto-login 3000))
       (resolve resp))))
 
 (defn- ^:async request [path method params]

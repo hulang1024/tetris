@@ -97,12 +97,11 @@
        [[_ o o _] [_ o o _] [_ _ _ _]]
        [[_ o o _] [_ o o _] [_ _ _ _]]]})
 
-(defn- shape [piece shape-table]
-  ((shape-table (:kind piece)) (:rot piece)))
+(defn- shape [{:keys [kind rot]} shape-table]
+  (get-in shape-table [kind rot]))
 
-(defn- rotate [state turn]
-  (let [{:keys [board row col current]} state
-        rotated (p/rotate current turn)]
+(defn- rotate [{:keys [board row col current] :as state} turn]
+  (let [rotated (p/rotate current turn)]
     (when-not (b/collide? board rotated row col)
       (assoc state :current rotated))))
 

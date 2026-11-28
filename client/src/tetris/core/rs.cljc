@@ -7,15 +7,8 @@
 (def ^:const cell-filled true)
 (def ^:const cell-empty  false)
 
-(def ShapeMatrix
-  [:vector {:min 3 :max 4}
-   [:vector {:min 3 :max 4}
-    [:enum cell-empty cell-filled]]])
-
-;; [:=> [:cat game/State Turn] [:maybe game/State]]]
 (defmulti rotate (fn [state _turn] (:rotation-system state)))
 
-;; [:=> [:cat Piece] ShapeMatrix]]
 (defmulti shape :rs)
 
 (defn shape->cell-indices [shape]
@@ -24,7 +17,6 @@
              :when (= v cell-filled)]
          [r c])))
 
-;; [:=> [:cat Piece] [:vector [:cat :int :int]]]
 (defn cell-indices [piece]
   (shape->cell-indices (shape piece)))
 
@@ -34,5 +26,3 @@
            (mapv #(subvec % 1 3) shape)
            shape)
          (filterv #(some true? %)))))
-
-

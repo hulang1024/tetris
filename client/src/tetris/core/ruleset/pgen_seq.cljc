@@ -3,10 +3,8 @@
     [tetris.core.piece :as p]
     [tetris.core.ruleset :refer [next-piece]]))
 
-(defn make []
-  {:type :seq
-   :seq 0})
+(defn make [] {:type :seq :seq 0})
 
-(defmethod next-piece :seq [state]
-  (let [seq (inc (:seq state))]
-    [(p/piece-kinds (mod seq 7)) (assoc state :seq seq)]))
+(defmethod next-piece :seq [{cur :seq :as state}]
+  [(p/piece-kinds (mod cur 7))
+   (update state :seq inc)])

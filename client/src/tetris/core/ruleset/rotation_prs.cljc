@@ -42,8 +42,8 @@
    [3 2] [[-1 0] [-1 -1] [-1 +1] [ 0  0]]
    [0 3] [[-1 0] [-1 -1] [-1 +1] [ 0  0]]})
 
-(defmethod rs/shape :prs [piece]
-  (get-in srs/piece-shapes [(:kind piece) (:rot piece)]))
+(defmethod rs/shape :prs [{:keys [kind rot]}]
+  (get-in srs/piece-shapes [kind rot]))
 
 (defmethod rs/rotate :prs [state turn]
   (srs/try-rotate state turn

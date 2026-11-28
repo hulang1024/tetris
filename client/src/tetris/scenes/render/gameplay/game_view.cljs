@@ -30,7 +30,7 @@
      :tweens {}}))
 
 (defn render!
-  {:malli/schema [:=> [:cat some? game/State input/InputState] :any]}
+  {:malli/schema [:=> [:cat some? game/Game input/InputState] :any]}
   [view game-state input]
   (let [data (render-data (:layout @view) game-state)]
     (tm/update-tweens view)

@@ -27,12 +27,12 @@
    [:lock-reset-max-times [:maybe [:int {:min 1}]]]
    [:das [:int {:min 0}]]
    [:arr [:int {:min 0}]]
-   [:dcd [:int {:min 0}]] ; TODO: DCD
    [:sdf [:int {:min 1}]]])
 
 (def State
   [:map
    [:options GameOptions]
+   [:ruleset :keyword]
    [:frame [:int {:min 0}]]
    [:shift-blocked? :boolean]
    [:landed? :boolean]
@@ -40,7 +40,6 @@
    [::lock-timer :int]
    [::das-timer :int]
    [::arr-timer :int]
-   [::dcd-timer :int]
    [::line-clear-timer :int]
    [::lock-reset-count :int]
    [::soft-dropping? :boolean]
@@ -71,18 +70,19 @@
              ::lock-reset-count cnt
              ::lock-timer 0))))
 
-(defn- on-shift-pressed [state command]
-  (if (< (::lock-timer state) (ruleset/lock-delay state))
-    (let [{:keys [das-cancel-on-direction-change? das arr]} (:options state)
-          das-timer (inc (::das-timer state))]
+(defn- on-shift-pressed [{::keys [das-button das-timer lock-timer arr-timer]
+                          {:keys [das-cancel-on-direction-change? das arr]} :options
+                          :as state} command]
+  (if (< lock-timer (ruleset/lock-delay state))
+    (let [das-timer (inc das-timer)]
       (cond 
         ;; DAS未充能
-        (nil? (::das-button state))
+        (nil? das-button)
         (-> (handle state command)
             (assoc ::das-button command
                    ::das-timer 0))
         ;; 切换方向
-        (not= command (::das-button state))
+        (not= command das-button)
         (-> (if das-cancel-on-direction-change?
               (reset-das state)
               state)
@@ -105,15 +105,15 @@
               (if (game/find-event :shift-blocked (:events state))
                 state
                 (recur state))))
-          (let [t (inc (::arr-timer state))]
+          (let [t (inc arr-timer)]
             (if (>= t arr)
               (-> (handle state command)
                   (assoc ::arr-timer 0))
               (assoc state ::arr-timer t))))))
     state))
 
-(defn- on-soft-drop-pressed [state]
-  (if-not (::soft-dropping? state)
+(defn- on-soft-drop-pressed [{::keys [soft-dropping?] :as state}]
+  (if-not soft-dropping?
     (-> (handle state :move-down)
         (assoc ::soft-dropping? true
                ::gravity-acc 0))
@@ -175,36 +175,28 @@
                  ::line-clear-timer 0))
       (assoc state ::line-clear-timer t))))
 
+(defn make [{:keys [ruleset] :as options}]
+  {:options options
+   :ruleset ruleset
+   :shift-blocked? false
+   :landed? false
+   :frame 0
+   ::lock-timer 0
+   ::das-timer 0
+   ::arr-timer 0
+   ::gravity-acc 0
+   ::line-clear-timer 0
+   ::lock-reset-count 0
+   ::soft-dropping? false
+   ::das-button nil
+   ::phase :spawning
+   ::commands []})
+
 (defn initial-game
   {:malli/schema [:=> [:cat GameOptions] State]}
   [options]
-  (let [game-option-keys
-        [:rotation-system
-         :piece-generator
-         :scoring
-         :speed-level-system
-         :ruleset
-         :ghost-enabled?
-         :preview-count
-         :speed-level]]
-    (merge
-      {:options (dissoc options game-option-keys)
-       :shift-blocked? false
-       :landed? false
-       :frame 0
-       ::lock-timer 0
-       ::das-timer 0
-       ::arr-timer 0
-       ::dcd-timer 0
-       ::gravity-acc 0
-       ::line-clear-timer 0
-       ::lock-reset-count 0
-       ::soft-dropping? false
-       ::das-button nil
-       ::phase :spawning
-       ::commands []}
-      (game/initial-state
-        (select-keys options game-option-keys)))))
+  (merge (make options)
+         (game/make options)))
 
 (defn step
   {:malli/schema [:=> [:cat State input/InputState] State]}

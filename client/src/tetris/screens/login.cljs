@@ -51,7 +51,7 @@
 (defn- ^:async handle-login [{:keys [username password auto-login-enabled]} on-success messager]
   (let [resp (await (api/login! username password))]
     (cond
-      (= (:status resp) 503) (messager "无法连接到服务器")
+      (>= (:status resp) 500) (messager "无法连接到服务器")
 
       (= (:code resp) :ok)
       (do (options-store/save-options! :username username)

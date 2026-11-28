@@ -2,12 +2,10 @@
   (:require
     [clojure.test :refer [deftest]]
     [tetris.core.game :as game]
-    [tetris.core.ruleset.rotation-nrs]
-    [tetris.core.ruleset.pgen-seq :as pgen-seq]))
+    [tetris.core.ruleset.classic :refer [make-classic-ruleset]]
+    [tetris.core.ruleset.rotation-nrs]))
 
 (deftest game-test
-  (let [state (game/initial-state
-                {:rotation-system :nrs-nes
-                 :piece-generator (pgen-seq/make)})]
+  (let [state (game/make (make-classic-ruleset 1 1))]
     (-> (game/handle-command state :spawn)
         (game/handle-command :move-left))))

@@ -6,11 +6,11 @@
 
 (defn make [] {:type :nes})
 
-(defmethod action-score :nes [state game-state action]
+(defmethod action-score :nes [sys {:keys [speed-level]} action]
   (let [score
         (case (:type action)
           :clear
-          (* (inc (:speed-level game-state))
+          (* (inc speed-level)
              (get lines-score-table (dec (:lines action)) 0))
           0)]
-    [score state]))
+    [score sys]))

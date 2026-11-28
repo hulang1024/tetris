@@ -4,12 +4,11 @@
 
 (defn make [initial-level] {:type :nes :initial-level initial-level})
 
-(defmethod update-level :nes [state game-state]
-  (let [curr-level (:speed-level game-state)
-        curr-lines (+ (* 10 (:initial-level state)) (:lines-cleared game-state))
-        next-level-lines (* (inc curr-level) 10)]
+(defmethod update-level :nes [sys {:keys [speed-level initial-level lines-cleared]}]
+  (let [curr-lines (+ (* 10 initial-level) lines-cleared)
+        next-level-lines (* (inc speed-level) 10)]
     [(if (>= curr-lines next-level-lines)
-       (inc curr-level)
-       curr-level)
-     state]))
+       (inc speed-level)
+       speed-level)
+     sys]))
 

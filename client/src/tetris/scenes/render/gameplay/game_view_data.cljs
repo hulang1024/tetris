@@ -207,7 +207,7 @@
           :cells (piece-position cell-config cell-indices (* r 4) 0)})))
 
 (defn render-data
-  {:malli/schema [:=> [:cat Layout game/State] GameViewData]}
+  {:malli/schema [:=> [:cat Layout game/Game] GameViewData]}
   [layout game-state]
   {:blocks (blocks layout game-state)
    :current (current layout game-state)

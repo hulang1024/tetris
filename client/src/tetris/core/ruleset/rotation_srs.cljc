@@ -77,17 +77,14 @@
                   wall-tick-table-standard)]
       (get table [rot target-rot]))))
 
-(defmethod rs/shape :srs [piece]
-  (get-in piece-shapes [(:kind piece) (:rot piece)]))
+(defmethod rs/shape :srs [{:keys [kind rot]}]
+  (get-in piece-shapes [kind rot]))
 
-(defn try-rotate [state turn get-tests]
-  (let [{:keys [board row col current]} state
-        rotated (p/rotate current turn)
-        tests (get-tests (:kind current)
-                         (:rot current)
-                         (:rot rotated))]
+(defn try-rotate [{:keys [board row col current] {:keys [kind rot]} :current :as state}
+                  turn get-tests]
+  (let [rotated (p/rotate current turn)]
     (when-let [[row col]
-               (loop [tests tests]
+               (loop [tests (get-tests kind rot (:rot rotated))]
                  (when tests
                    (let [[offset-c offset-r] (first tests)
                          row (- row offset-r)
@@ -95,10 +92,7 @@
                      (if (b/collide? board rotated row col)
                        (recur (next tests))
                        [row col]))))]
-      (assoc state
-             :current rotated
-             :row row
-             :col col))))
+      (assoc state :current rotated :row row :col col))))
 
 (defmethod rs/rotate :srs [state turn]
   (case turn

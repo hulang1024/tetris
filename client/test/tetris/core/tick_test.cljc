@@ -1,20 +1,21 @@
 (ns tetris.core.tick-test 
   (:require
-    [clojure.pprint :refer [pprint print-table]]
+    [clojure.pprint :refer [print-table]]
     [clojure.test :refer [deftest is testing]]
-    [tetris.core.input-test-util :as util]
     [tetris.core.input :as input]
-    [tetris.core.ruleset.rotation-nrs]
-    [tetris.core.ruleset.pgen-seq :as pgen-seq]
-    [tetris.core.ruleset.classic]
-    [tetris.core.tick :as tick]
+    [tetris.core.input-test-util :as util]
     [tetris.core.ruleset :as ruleset]
-    [tetris.core.ruleset.scoring-nes :as scoring-nes]))
+    [tetris.core.ruleset.classic]
+    [tetris.core.ruleset.pgen-seq :as pgen-seq]
+    [tetris.core.ruleset.rotation-nrs]
+    [tetris.core.ruleset.scoring-nes :as scoring-nes]
+    [tetris.core.ruleset.speedlv-nes :as speedlv-nes]
+    [tetris.core.tick :as tick]))
 
 (def ^:dynamic *debug?* false)
 
 (defn- test-frames [ruleset pressed-buttons-per-frame expected-command-per-frame]
-  (let [initial-state (-> (tick/initial-game ruleset))
+  (let [initial-state (tick/initial-game ruleset)
         inputs (util/reduce-input input/initial-state
                                   (cons [[]] pressed-buttons-per-frame))
 
@@ -67,6 +68,8 @@
            :rotation-system :nrs-nes
            :piece-generator (pgen-seq/make)
            :scoring (scoring-nes/make)
+           :speed-level-system (speedlv-nes/make 0)
+           :speed-level 0
            :preview-count 1
            :ghost-enabled? false
            :hold-allowed? true
@@ -108,6 +111,8 @@
            :rotation-system :nrs-nes
            :piece-generator (pgen-seq/make)
            :scoring (scoring-nes/make)
+           :speed-level-system (speedlv-nes/make 0)
+           :speed-level 0
            :sdf 1}
           pressed-buttons-per-frame
           [[:soft-drop]
@@ -137,6 +142,7 @@
            :rotation-system :nrs-nes
            :piece-generator (pgen-seq/make)
            :scoring (scoring-nes/make)
+           :speed-level-system (speedlv-nes/make 0)
            :hard-drop-allowed? true
            :hold-allowed? true
            :sdf 1
@@ -170,6 +176,8 @@
            :rotation-system :nrs-nes
            :piece-generator (pgen-seq/make)
            :scoring (scoring-nes/make)
+           :speed-level-system (speedlv-nes/make 0)
+           :speed-level 0
            :preview-count 1
            :ghost-enabled? false
            :hold-allowed? false

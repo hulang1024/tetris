@@ -10,10 +10,9 @@
    :history (vec (repeat history-length nil))
    :roll roll})
 
-(defmethod next-piece :hr [state]
-  (let [{:keys [roll history]} state
-        g1h2r? (and (= (count history) 1) (= roll 2))
-        [kind random] (loop [random (:random state)
+(defmethod next-piece :hr [{:keys [random history roll] :as state}]
+  (let [g1h2r? (and (= (count history) 1) (= roll 2))
+        [kind random] (loop [random random
                              times 0
                              roll roll
                              history history]

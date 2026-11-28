@@ -25,7 +25,6 @@
   (str
     (prow "DAS" (get-in game-state [:options :das] ))
     (prow "ARR" (get-in game-state [:options :arr] ))
-    (prow "DCD" (get-in game-state [:options :dcd] ))
     (prow "SDF" (get-in game-state [:options :sdf] ))
     (prow "Lock Delay" (ruleset/lock-delay game-state))
     (prow "Line Clear Delay" (ruleset/line-clear-delay game-state))
@@ -47,7 +46,6 @@
     (prow "lock-timer" (::tick/lock-timer game-state))
     (prow "das-timer" (::tick/das-timer game-state))
     (prow "arr-timer" (::tick/arr-timer game-state))
-    (prow "dcd-timer" (::tick/dcd-timer game-state))
     (prow "soft-dropping?" (::tick/soft-dropping? game-state))
     (prow "das-button" (::tick/das-button game-state))
     (prow "shift-blocked?" (:shift-blocked? game-state))

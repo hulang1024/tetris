@@ -28,7 +28,6 @@
    :speed-level (max speed-level 0)
    :das 16
    :arr 6
-   :dcd 16
    :sdf 1})
 
 (def ^:private level-fall-interval-table
@@ -36,11 +35,11 @@
    5 5 5 4 4 4 3 3 3 2
    2 2 2 2 2 2 2 2 2 1])
 
-(defmethod fall-speed :classic [state]
-  (/ 1 (get level-fall-interval-table (:speed-level state) 1)))
+(defmethod fall-speed :classic [{:keys [speed-level]}]
+  (/ 1 (get level-fall-interval-table speed-level 1)))
 
-(defmethod soft-drop-speed :classic [state]
-  (* 0.5 (get-in state [:options :sdf])))
+(defmethod soft-drop-speed :classic [{{:keys [sdf]} :options}]
+  (* 0.5 sdf))
 
 (defmethod line-clear-delay :classic [_] 4)
 

@@ -29,17 +29,16 @@
    :speed-level (max 1 speed-level)
    :das 10
    :arr 2
-   :dcd 1
    :sdf 24})
 
-(defmethod fall-speed :modern [state]
-  (let [level (dec (:speed-level state))
+(defmethod fall-speed :modern [{:keys [speed-level]}]
+  (let [level (dec speed-level)
         seconds (math/pow (- 0.8 (* level 0.007)) level)
         frames (* 60 seconds)]
     (min 20 (/ 1 frames))))
 
-(defmethod soft-drop-speed :modern [state]
-  (* (fall-speed state) (get-in state [:options :sdf])))
+(defmethod soft-drop-speed :modern [{{:keys [sdf]} :options :as state}]
+  (* (fall-speed state) sdf))
 
 (defmethod line-clear-delay :modern [_] 0)
 
