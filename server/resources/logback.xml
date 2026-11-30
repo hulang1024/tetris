@@ -11,8 +11,8 @@
     </root>
 
     <logger name="tetris-server" level="info"/>
-    <logger name="io.pedestal" level="info"/>
-    <logger name="io.pedestal.interceptor.chain.debug" level="debug"/>
-    <logger name="com.zaxxer.hikari" level="info" />
+    <logger name="io.pedestal" level="warn"/>
+    <logger name="io.pedestal.interceptor.chain.debug" level="warn"/>
+    <logger name="com.zaxxer.hikari" level="warn" />
 
 </configuration>

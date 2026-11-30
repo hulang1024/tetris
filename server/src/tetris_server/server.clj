@@ -28,6 +28,8 @@
             :port (:port connector-map))
   connector-map)
 
+(def state nil)
+
 (defn start
   ([] (start false))
   ([test-mode?]
@@ -36,6 +38,7 @@
          room-manager (room-manager/new-room-manager)
          handler-deps {:room-manager room-manager
                        :datasource (db/create-datasource pool)}]
+     (alter-var-root #'state (constantly handler-deps))
      (.addShutdownHook (Runtime/getRuntime)
                        (Thread. (fn []
                                   (log/info :msg "Shutting down...")

@@ -37,7 +37,8 @@
   {:id uid :state
    :not-ready
    :slot (find-empty-slot room)
-   :role :player})
+   :role :player
+   :game-config {}})
 
 (defn make-room
   {:malli/schema [:=> [:cat CreateRoom] Room]}
