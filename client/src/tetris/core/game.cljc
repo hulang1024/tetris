@@ -79,10 +79,10 @@
   (first (filter #(= (:type %) event-type) events)))
 
 (defn emit-event [game event]
-  (let [game (update game :event-id inc)
-        event (-> (if (keyword? event) {:type event} event)
-                  (assoc :id (:event-id game)))]
-    (update game :events conj event)))
+  (let [g (update game :event-id inc)]
+    (update g :events conj
+            (-> (if (keyword? event) {:type event} event)
+                (assoc :id (:event-id g))))))
 
 (defn- ghost-position [board piece row col]
   (loop [row row]
@@ -266,17 +266,17 @@
 (defn handle-command
   {:malli/schema [:=> [:cat Game Command] Game]}
   [game command]
-  (-> (case command
-        :fall (try-move-down game :fallen)
-        :move-down (try-move-down game :moved-down)
-        :move-left (try-shift game -1)
-        :move-right (try-shift game 1)
-        :rotate-cw (try-rotate game :cw)
-        :rotate-ccw (try-rotate game :ccw)
-        :rotate-180 (try-rotate game :180)
-        :hard-drop (hard-drop game)
-        :lock (try-lock game)
-        :clear-lines (clear-lines game)
-        :spawn (spawn-piece game)
-        :hold (hold game)
-        game)))
+  (case command
+    :fall (try-move-down game :fallen)
+    :move-down (try-move-down game :moved-down)
+    :move-left (try-shift game -1)
+    :move-right (try-shift game 1)
+    :rotate-cw (try-rotate game :cw)
+    :rotate-ccw (try-rotate game :ccw)
+    :rotate-180 (try-rotate game :180)
+    :hard-drop (hard-drop game)
+    :lock (try-lock game)
+    :clear-lines (clear-lines game)
+    :spawn (spawn-piece game)
+    :hold (hold game)
+    game))

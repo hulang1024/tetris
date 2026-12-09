@@ -205,53 +205,51 @@
         {:keys [hard-drop-allowed? hold-allowed? rotate-180-allowed?]} (:options state)
         just-pressed-buttons (set just-pressed-buttons)
         state (-> (update state :frame inc)
-                  (assoc :events [])
-                  (assoc ::commands []))]
+                  (assoc :events [] ::commands []))]
     (case (::phase state)
       :controlling
-      (let [state (case (last (filter #{:move-left :move-right} pressed-buttons))
-                    :move-left (on-shift-pressed state :move-left)
-                    :move-right (on-shift-pressed state :move-right)
-                    (reset-das state))
-            state (if (some #(= % :soft-drop) pressed-buttons)
-                    (on-soft-drop-pressed state)
-                    (assoc state ::soft-dropping? false))
-            state
-            (cond
-              (contains? just-pressed-buttons :rotate-cw)
-              (handle state :rotate-cw)
+      (as-> (case (last (filter #{:move-left :move-right} pressed-buttons))
+              :move-left (on-shift-pressed state :move-left)
+              :move-right (on-shift-pressed state :move-right)
+              (reset-das state)) state
+        (if (some #(= % :soft-drop) pressed-buttons)
+          (on-soft-drop-pressed state)
+          (assoc state ::soft-dropping? false))
+        (cond
+          (contains? just-pressed-buttons :rotate-cw)
+          (handle state :rotate-cw)
 
-              (contains? just-pressed-buttons :rotate-ccw)
-              (handle state :rotate-ccw)
+          (contains? just-pressed-buttons :rotate-ccw)
+          (handle state :rotate-ccw)
 
-              (and rotate-180-allowed? (contains? just-pressed-buttons :rotate-180))
-              (handle state :rotate-180)
+          (and rotate-180-allowed? (contains? just-pressed-buttons :rotate-180))
+          (handle state :rotate-180)
 
-              (and hard-drop-allowed? (contains? just-pressed-buttons :hard-drop))
-              (-> (handle state :hard-drop)
-                  (handle :lock))
+          (and hard-drop-allowed? (contains? just-pressed-buttons :hard-drop))
+          (-> (handle state :hard-drop)
+              (handle :lock))
 
-              (and hold-allowed? (contains? just-pressed-buttons :hold))
-              (handle state :hold)
+          (and hold-allowed? (contains? just-pressed-buttons :hold))
+          (handle state :hold)
 
-              :else state)
-            state (cond
-                    (or (game/find-event :shifted (:events state))
-                        (game/find-event :hard-dropped (:events state))
-                        (game/find-event :held (:events state)))
-                    (assoc state :shift-blocked? false)
+          :else state)
+        (cond
+          (or (game/find-event :shifted (:events state))
+              (game/find-event :hard-dropped (:events state))
+              (game/find-event :held (:events state)))
+          (assoc state :shift-blocked? false)
 
-                    (game/find-event :shift-blocked (:events state))
-                    (assoc state :shift-blocked? true)
+          (game/find-event :shift-blocked (:events state))
+          (assoc state :shift-blocked? true)
 
-                    :else state)
-            state (-> (if (or (game/find-event :moved-down (:events state))
-                              (game/find-event :hard-dropped (:events state))
-                              (game/find-event :locked (:events state))
-                              (game/find-event :held (:events state)))
-                        (assoc state ::gravity-acc 0)
-                        (apply-gravity state))
-                      (update-lock))]
+          :else state)
+        (-> (if (or (game/find-event :moved-down (:events state))
+                    (game/find-event :hard-dropped (:events state))
+                    (game/find-event :locked (:events state))
+                    (game/find-event :held (:events state)))
+              (assoc state ::gravity-acc 0)
+              (apply-gravity state))
+            (update-lock))
         (cond
           (game/find-event :game-over (:events state))
           (assoc state ::phase :game-over)
@@ -271,22 +269,22 @@
       :line-clearing (update-line-clear state)
       :spawning
       (let [{:keys [initial-rotation-enabled?
-                    initial-hold-enabled?]} (:options state)
-            state (spawn state)]
-        (cond
-          (and initial-hold-enabled?
-               hold-allowed? (contains? just-pressed-buttons :hold))
-          (handle state :hold)
+                    initial-hold-enabled?]} (:options state)]
+        (as-> (spawn state) state
+          (cond
+            (and initial-hold-enabled?
+                 hold-allowed? (contains? just-pressed-buttons :hold))
+            (handle state :hold)
 
-          (and initial-rotation-enabled? (contains? just-pressed-buttons :rotate-cw))
-          (handle state :rotate-cw)
+            (and initial-rotation-enabled? (contains? just-pressed-buttons :rotate-cw))
+            (handle state :rotate-cw)
 
-          (and initial-rotation-enabled? (contains? just-pressed-buttons :rotate-ccw))
-          (handle state :rotate-ccw)
+            (and initial-rotation-enabled? (contains? just-pressed-buttons :rotate-ccw))
+            (handle state :rotate-ccw)
 
-          (and initial-rotation-enabled?
-               rotate-180-allowed? (contains? just-pressed-buttons :rotate-180))
-          (handle state :rotate-180)
+            (and initial-rotation-enabled?
+                 rotate-180-allowed? (contains? just-pressed-buttons :rotate-180))
+            (handle state :rotate-180)
 
-          :else state))
+            :else state)))
       :game-over state)))
