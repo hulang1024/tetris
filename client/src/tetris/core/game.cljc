@@ -9,18 +9,10 @@
 
 (def Command
   [:enum
-   :spawn
-   :fall
-   :move-down
-   :move-left
-   :move-right
-   :rotate-cw
-   :rotate-ccw
-   :rotate-180
-   :hard-drop
-   :lock
-   :clear-lines
-   :hold])
+   :spawn :fall :move-down
+   :move-left :move-right
+   :rotate-cw :rotate-ccw :rotate-180
+   :hard-drop :lock :clear-lines :hold])
 
 (defn event-schema [type & fields]
   [type (into [:map [:type [:= type]]] fields)])
@@ -30,11 +22,14 @@
    (event-schema :spawned)
    (event-schema :fallen)
    (event-schema :moved-down)
-   (event-schema :shifted [:dir :int])
-   (event-schema :rotated [:offset [:tuple :int :int]])
+   (event-schema :shifted
+                 [:dir :int])
+   (event-schema :rotated
+                 [:offset [:tuple :int :int]])
    (event-schema :hard-dropped)
    (event-schema :landed)
-   (event-schema :shift-blocked [:dir :int])
+   (event-schema :shift-blocked
+                 [:dir :int])
    (event-schema :locked
                  [:row :int]
                  [:col :int]
@@ -79,10 +74,10 @@
   (first (filter #(= (:type %) event-type) events)))
 
 (defn emit-event [game event]
-  (let [game (update game :event-id inc)
-        event (-> (if (keyword? event) {:type event} event)
-                  (assoc :id (:event-id game)))]
-    (update game :events conj event)))
+  (let [g (update game :event-id inc)]
+    (update g :events conj
+            (-> (if (keyword? event) {:type event} event)
+                (assoc :id (:event-id g))))))
 
 (defn- ghost-position [board piece row col]
   (loop [row row]
@@ -124,8 +119,8 @@
   {:pre [(some? (:current game))]}
   (if-let [new-game (rs/rotate game turn)]
     (emit-event new-game {:type :rotated
-                           :offset [(- (:row new-game) (:row game))
-                                    (- (:col new-game) (:col game))]})
+                          :offset [(- (:row new-game) (:row game))
+                                   (- (:col new-game) (:col game))]})
     game))
 
 (defn- lock-piece [{:keys [board current row col] :as game}]
@@ -266,17 +261,17 @@
 (defn handle-command
   {:malli/schema [:=> [:cat Game Command] Game]}
   [game command]
-  (-> (case command
-        :fall (try-move-down game :fallen)
-        :move-down (try-move-down game :moved-down)
-        :move-left (try-shift game -1)
-        :move-right (try-shift game 1)
-        :rotate-cw (try-rotate game :cw)
-        :rotate-ccw (try-rotate game :ccw)
-        :rotate-180 (try-rotate game :180)
-        :hard-drop (hard-drop game)
-        :lock (try-lock game)
-        :clear-lines (clear-lines game)
-        :spawn (spawn-piece game)
-        :hold (hold game)
-        game)))
+  (case command
+    :fall (try-move-down game :fallen)
+    :move-down (try-move-down game :moved-down)
+    :move-left (try-shift game -1)
+    :move-right (try-shift game 1)
+    :rotate-cw (try-rotate game :cw)
+    :rotate-ccw (try-rotate game :ccw)
+    :rotate-180 (try-rotate game :180)
+    :hard-drop (hard-drop game)
+    :lock (try-lock game)
+    :clear-lines (clear-lines game)
+    :spawn (spawn-piece game)
+    :hold (hold game)
+    game))
