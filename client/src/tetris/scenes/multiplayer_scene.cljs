@@ -34,20 +34,24 @@
                                buffer [frame-no pressed-buttons])))))))
     (let [{:keys [players spectators local-uid network-buffer]} @scene-state
           local-game (get-in players [local-uid :game-state])
-          local-game-over? (and local-game (game/find-event :game-over (:events local-game)))
+          local-game-over? (and local-game (game/find-event :game-over local-game))
           local-playing? (= (get-in players [local-uid :game-status]) :playing)
-          playing-player-cnt (count (filter #(= (:game-status %) :playing) (vals players)))
-          spectator-cnt (count spectators)]
+          playing-player-cnt (->> (map #(-> % val :game-status) players)
+                                  (filter #{:playing})
+                                  (count))
+          in-room-cnt (+ (count spectators)
+                         (->> (map #(-> % val :game-status) players)
+                              (filter #{:playing :game-over})
+                              (count)))]
       (when (and (some? local-game)
-                 (or (and local-playing? (> (+ playing-player-cnt spectator-cnt) 1))
-                     local-game-over?))
+                 (or (and local-playing? (> in-room-cnt 1)) local-game-over?))
         (let [buffer (multiplayer/send-local-player-inputs! network-buffer (if local-game-over? 0 10))]
           (swap! scene-state assoc :network-buffer buffer)))
       (doseq [[uid {:keys [game-status game-state input-state game-view]}] players
               :let [game-state (assoc game-state :status game-status)]]
         (game-view/render! game-view game-state (or input-state input/empty-state))
         (when (or (= local-uid uid) (= playing-player-cnt 1)
-                  (game/find-event :game-over (:events game-state)))
+                  (game/find-event :game-over game-state))
           (sound-effect/handle game-state))))))
 
 (def MPGamePlayerConfig

@@ -26,8 +26,8 @@
       (if (or (some? input-state) (= game-status :game-over))
         (let [game-state (if (= game-status :playing)
                            (tick/step game-state input-state)
-                           game-state)
-              game-status (if (game/find-event :game-over (:events game-state))
+                           (assoc game-state :events []))
+              game-status (if (game/find-event :game-over game-state)
                             :game-over
                             game-status)]
           (assoc players uid

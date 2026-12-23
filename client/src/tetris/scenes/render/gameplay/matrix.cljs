@@ -86,7 +86,7 @@
         (start-bounce-tween! view :board-bounce-shift {:x 0})))
     (start-bounce-tween! view :board-bounce-shift {:x 0}))
 
-  (when (game/find-event :locked (:events game-state))
+  (when (game/find-event :locked game-state)
     (tm/stop-tween! view :board-bounce-bottom)
     (let [py (- (.. (:matrix @view) -pivot -y) matrix-bounce-max-dy)]
       (start-bounce-tween!

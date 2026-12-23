@@ -102,7 +102,7 @@
         (if (= arr 0)
           (loop [state state] ; 瞬移 
             (let [state (handle state command)]
-              (if (game/find-event :shift-blocked (:events state))
+              (if (game/find-event :shift-blocked state)
                 state
                 (recur state))))
           (let [t (inc arr-timer)]
@@ -160,8 +160,8 @@
                           (assoc state ::lock-timer t)))
                 max-times (get-in state [:options :lock-reset-max-times])]
             (if (and max-times
-                     (or (game/find-event :shifted (:events state))
-                         (game/find-event :rotated (:events state))))
+                     (or (game/find-event :shifted state)
+                         (game/find-event :rotated state)))
               (reset-lock state max-times)
               state)))
         (assoc state ::lock-timer 0)))))
@@ -234,32 +234,32 @@
 
           :else state)
         (cond
-          (or (game/find-event :shifted (:events state))
-              (game/find-event :hard-dropped (:events state))
-              (game/find-event :held (:events state)))
+          (or (game/find-event :shifted state)
+              (game/find-event :hard-dropped state)
+              (game/find-event :held state))
           (assoc state :shift-blocked? false)
 
-          (game/find-event :shift-blocked (:events state))
+          (game/find-event :shift-blocked state)
           (assoc state :shift-blocked? true)
 
           :else state)
-        (-> (if (or (game/find-event :moved-down (:events state))
-                    (game/find-event :hard-dropped (:events state))
-                    (game/find-event :locked (:events state))
-                    (game/find-event :held (:events state)))
+        (-> (if (or (game/find-event :moved-down state)
+                    (game/find-event :hard-dropped state)
+                    (game/find-event :locked state)
+                    (game/find-event :held state))
               (assoc state ::gravity-acc 0)
               (apply-gravity state))
             (update-lock))
         (cond
-          (game/find-event :game-over (:events state))
+          (game/find-event :game-over state)
           (assoc state ::phase :game-over)
 
-          (game/find-event :line-clearing (:events state))
+          (game/find-event :line-clearing state)
           (assoc state
                  ::phase :line-clearing
                  ::line-clear-timer 0)
 
-          (game/find-event :locked (:events state))
+          (game/find-event :locked state)
           (-> (if (get-in state [:options :das-cancel-on-lock?])
                 (reset-das state)
                 state)

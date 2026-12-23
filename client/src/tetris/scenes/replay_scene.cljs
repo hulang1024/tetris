@@ -57,7 +57,7 @@
                            (tap> (str "record : frame#" (:frame game-state) ","
                                       (select-keys input-state [:pressed-buttons])))
                            [game-state
-                            (if (game/find-event :game-over (:events game-state))
+                            (if (game/find-event :game-over game-state)
                               :game-over
                               status)]))
                        [game-state status]

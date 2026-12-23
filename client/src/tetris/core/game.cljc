@@ -70,8 +70,8 @@
 
 (defn find-event
   {:malli/schema [:=> [:cat EventType [:sequential Event]] [:maybe Event]]}
-  [event-type events]
-  (first (filter #(= (:type %) event-type) events)))
+  [event-type game]
+  (first (filter #(= (:type %) event-type) (:events game))))
 
 (defn emit-event [game event]
   (let [g (update game :event-id inc)]

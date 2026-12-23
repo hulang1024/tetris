@@ -34,7 +34,7 @@
 
                  :playing
                  (let [game-state (tick/step game-state input-state)
-                       status (if (game/find-event :game-over (:events game-state))
+                       status (if (game/find-event :game-over game-state)
                                 :game-over
                                 status)]
                    (when (and (:debug? game-state)
